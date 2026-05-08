@@ -1,6 +1,23 @@
 import socket
+import random
+#lista de 10 frases
+frases = [
+    "SOS", 
+    "SI", 
+    "NO", 
+    "46 Y 2", 
+    "-MAL",
+    "+BIEN",
+    "ALVARO SOJO",
+    "PYTHON",
+    "PIPICO",
+    "BABI"
 
-server_address = ('10.196.62.117', 8001)  # Dirección IP y puerto del server
+]
+
+
+       
+server_address = ('10.150.37.117', 8001)  # Dirección IP y puerto del server
 server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) # crea el socket 
 
 try:   
@@ -11,8 +28,10 @@ try:
 except OSError as e:
     print("Error al iniciar el servidor:", e)
     exit()
+frase_actual = ""
 
 def handle_connection(client_socket): # Acá se maneja la conexión ya establecida
+    global frase_actual
     try:
         print("Conexion establecida desde {}".format(client_socket.getpeername()))
         while True:
@@ -20,23 +39,34 @@ def handle_connection(client_socket): # Acá se maneja la conexión ya estableci
             if not data:
                 print("Cliente {} desconectado.".format(client_socket.getpeername()))
                 break
-            print("Mensaje recibido desde {}: {}".format(client_socket.getpeername(), data.decode()))
 
-            # verificar el mensaje recibido y responder
-            received_message = data.decode()
-            expected_message = "Hola, este mensaje es enviado desde la raspy :)"
-            response_message = "Hola, este mensaje es enviado desde el server :)"
+            mensaje = data.decode()
+            print("Mensaje recibido:", mensaje)
 
-            if received_message == expected_message:
-                print("Mensaje de la Raspy confirmado. Enviando respuesta...")
-                client_socket.sendall(response_message.encode()) # Codifica la respuesta a bytes y la envía
+            
+
+            if mensaje == "pedirfrase":
+                frase_actual = random.choice(frases)#
+                print("Enviando frase:", frase_actual)
+                client_socket.sendall(frase_actual.encode()) # Codifica la respuesta a bytes y la envía
            
+
+            elif mensaje.startswith("RESPUESTA:", ):
+                respuesta = mensaje.split(":")[1]
+                puntaje = calcular(frase_actual, respuesta)
+                print(F"Frase: {frase_actual} | respuesta:{respuesta} | puntaje:{puntaje}")
+                client_socket.sendall(f"tu puntaje fue:{puntaje}".encode())
             # ##############################################################################
 
     except ConnectionError as e:
         print("Error de conexión con el cliente:", e)
     finally:
         client_socket.close()
+
+def calcular(original, respuesta):
+    correctas = sum(1 for a, b in zip(original, respuesta) if a == b)
+    return round((correctas / len(original))*10)
+
 
 while True:
     try:
