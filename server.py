@@ -2,22 +2,13 @@ import socket
 import random
 #lista de 10 frases
 frases = [
-    "SOS", 
-    "SI", 
-    "NO", 
-    "46 Y 2", 
-    "-MAL",
-    "+BIEN",
-    "ALVARO SOJO",
-    "PYTHON",
-    "PIPICO",
-    "BABI"
+    "1A 2B 3C"
 
 ]
 
 
        
-server_address = ('10.150.37.117', 8001)  # Dirección IP y puerto del server
+server_address = ('0.0.0.0', 8001)  # Dirección IP y puerto del server
 server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) # crea el socket 
 
 try:   
@@ -72,7 +63,9 @@ while True:
     try:
         print("Esperando conexiones entrantes...")
         client_socket, client_address = server_socket.accept()
-        print("aceptada")
+        print("Conexión aceptada de:", client_address)
+        import time
+        time.sleep(0.1)
         handle_connection(client_socket)
     except KeyboardInterrupt:
         print("Servidor detenido por el usuario")
