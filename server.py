@@ -66,6 +66,7 @@ def calcular(original, respuesta):
         return 0
     correctas = sum(1 for a, b in zip(original, respuesta) if a == b)
     return round((correctas / len(original)) * 10)
+
  
 def handle_connection(client_socket):
     try:
